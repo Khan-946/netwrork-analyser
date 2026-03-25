@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Network Analyzer Result 🌐</title>
+
+    <!-- Chart.js for Pie Chart -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Leaflet.js for Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #1e1e2f;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        .container {
+            background: #282c34;
+            padding: 20px;
+            border-radius: 12px;
+            display: inline-block;
+            width: 750px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5);
+        }
+        canvas {
+            margin-top: 20px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        #map {
+            height: 300px;
+            margin-top: 20px;
+            border-radius: 8px;
+        }
+        pre {
+            background: #111;
+            color: #00ff88;
+            padding: 10px;
+            border-radius: 6px;
+            text-align: left;
+            overflow-x: auto;
+        }
+        button {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 6px;
+            background-color: #00aaff;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        button:hover {
+            background-color: #0088cc;
+        }
+        h2 {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Network Analysis Result</h1>
+
+        {% if error %}
+            <p style="color:red;">{{ error }}</p>
+        {% endif %}
+
+        <!-- Ping Pie Chart -->
+        <h2>📊 Ping Latency Pie Chart</h2>
+        <canvas id="pingPieChart" width="250" height="250"></canvas>
+
+        <!-- IP Map -->
+        <h2>🌍 IP Location Map</h2>
+        {% if location %}
+            <div id="map"></div>
+        {% else %}
+            <p style="color:red;">Location data not available for this IP.</p>
+        {% endif %}
+
+        <!-- Ping Output -->
+        <h2>📋 Ping Output</h2>
+        <pre>{{ output }}</pre>
+
+        <!-- Network Speed Test -->
+        <h2>⚡ Network Speed Test (Speedtest-cli)</h2>
+        {% if download_speed and upload_speed %}
+            <p>Download: {{ download_speed }} Mbps</p>
+            <p>Upload: {{ upload_speed }} Mbps</p>
+            <p>Ping (server): {{ ping_speed }} ms</p>
+        {% else %}
+            <p style="color:red;">Network speed test failed or is not available.</p>
+        {% endif %}
+
+        <!-- Real-Time Bandwidth Usage -->
+        <h2>📊 Real-Time Bandwidth Usage (psutil)</h2>
+        {% if bw_download is not None and bw_upload is not None %}
+            <p>Download: {{ bw_download }} Mbps</p>
+            <p>Upload: {{ bw_upload }} Mbps</p>
+        {% else %}
+            <p style="color:red;">Bandwidth data not available.</p>
+        {% endif %}
+
+        <!-- Back Button -->
+        <form action="/" method="get">
+            <button type="submit">🔙 Back</button>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // -----------------------------
+            // Ping Pie Chart
+            // -----------------------------
+            const pingData = {{ ping_values|default:"[]"|safe }};
+            if (pingData.length > 0) {
+                const labels = pingData.map((_, i) => "Ping " + (i+1));
+                new Chart(document.getElementById("pingPieChart"), {
+                    type: 'pie',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Ping Latency (ms)',
+                            data: pingData,
+                            backgroundColor: [
+                                '#FF6384','#36A2EB','#FFCE56','#4BC0C0','#9966FF',
+                                '#FF9F40','#C9CBCF','#FF6384','#36A2EB','#FFCE56'
+                            ],
+                            borderColor: '#ffffff',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: false,
+                        plugins: {
+                            legend: { position: 'bottom' },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return context.label + ': ' + context.raw + ' ms';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            } else {
+                document.getElementById("pingPieChart").insertAdjacentHTML("beforebegin",
+                    "<p style='color:red;'>No ping data available to display pie chart.</p>");
+            }
+
+            // -----------------------------
+            // Leaflet IP Map
+            // -----------------------------
+            {% if location %}
+            var lat = {{ location.lat|default:0 }};
+            var lon = {{ location.lon|default:0 }};
+            var map = L.map('map').setView([lat, lon], 5);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
+
+            L.marker([lat, lon]).addTo(map)
+                .bindPopup("<b>{{ ip }}</b><br>{{ location.city }}, {{ location.region }}, {{ location.country }}<br>ISP: {{ location.isp }}")
+                .openPopup();
+            {% endif %}
+        });
+    </script>
+</body>
+</html>

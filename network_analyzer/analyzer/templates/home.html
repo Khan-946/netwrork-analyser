@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Network Analyzer 🌐</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #1e1e2f;
+            color: white;
+            text-align: center;
+            padding: 50px;
+        }
+        .container {
+            background: #282c34;
+            padding: 40px;
+            border-radius: 12px;
+            display: inline-block;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5);
+        }
+        input[type="text"] {
+            padding: 12px;
+            width: 300px;
+            border-radius: 6px;
+            border: 1px solid #444;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            background-color: #00aaff;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0088cc;
+        }
+        h1 {
+            margin-bottom: 30px;
+        }
+        p {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌐 Network Analyzer</h1>
+        <p>Analyze your network: ping latency, location, speed test, and bandwidth usage.</p>
+
+        <!-- Form with auto-detected IP -->
+        <form action="/result/" method="get">
+            <input type="text" name="ip" placeholder="IP detected automatically" value="{{ auto_ip }}" required>
+            <br>
+            <button type="submit">Analyze</button>
+        </form>
+
+        <p style="margin-top:20px; font-size:14px; color:#aaa;">
+            Your detected IP: {{ auto_ip }}
+        </p>
+    </div>
+</body>
+</html>
